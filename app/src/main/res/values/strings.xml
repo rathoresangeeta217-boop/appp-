@@ -1,0 +1,19 @@
+<resources>
+    <string name="app_name">ForgeFlow</string>
+    <string name="tagline">Manufacturing &amp; Project Execution Hub</string>
+    <string name="sign_in_with_google">Sign in with Google</string>
+    <string name="signing_in">Signing in…</string>
+    <string name="nav_dashboard">Dashboard</string>
+    <string name="nav_tasks">Tasks</string>
+    <string name="nav_board">Board</string>
+    <string name="nav_calendar">Calendar</string>
+    <string name="nav_workspace">Workspace</string>
+    <string name="create_task">New Task</string>
+    <string name="create_project">New Project</string>
+    <string name="notifications_title">Notifications</string>
+    <string name="mark_all_read">Mark all read</string>
+    <string name="search_tasks_hint">Search tasks, codes, or labels…</string>
+    <string name="role_guide_title">Role Permissions Guide</string>
+    <string name="load_sample_data">Load Sample Manufacturing Data</string>
+    <string name="sign_out">Sign out</string>
+</resources>

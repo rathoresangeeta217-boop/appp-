@@ -1,0 +1,6 @@
+{
+  "name": "ForgeFlow",
+  "description": "Manufacturing and project execution task hub with role-based access, Kanban board, calendar, checklists, comments, and audit logs.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,203 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user account profile isolated per authenticated UID.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID matching document ID." },
+        "displayName": { "type": "string", "description": "User full display name." },
+        "email": { "type": "string", "format": "email", "description": "Private email address visible only to owner or admin." },
+        "activeWorkspaceId": { "type": "string", "description": "Currently selected workspace ID." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp written via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp written via FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "displayName", "email", "createdAt", "updatedAt"]
+    },
+    "WorkspaceInvite": {
+      "title": "WorkspaceInvite",
+      "description": "Direct lookup token keyed by joinCode for joining a workspace without listing workspaces.",
+      "type": "object",
+      "properties": {
+        "workspaceId": { "type": "string", "description": "Target workspace ID." },
+        "workspaceName": { "type": "string", "description": "Display name of the target organization." },
+        "defaultRole": { "type": "string", "enum": ["employee", "guest"], "description": "Initial role assigned upon joining." },
+        "createdBy": { "type": "string", "description": "UID of admin who generated the invite." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp." }
+      },
+      "required": ["workspaceId", "workspaceName", "defaultRole", "createdBy", "createdAt"]
+    },
+    "Workspace": {
+      "title": "Workspace",
+      "description": "Organization workspace containing manufacturing teams, join settings, and bounded member UIDs.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "description": "Organization name." },
+        "industry": { "type": "string", "description": "Industry vertical such as Manufacturing and Project Execution." },
+        "joinCode": { "type": "string", "description": "Uppercase alphanumeric workspace join code." },
+        "joinEnabled": { "type": "boolean", "description": "Whether new members may join via joinCode." },
+        "ownerId": { "type": "string", "description": "UID of workspace founder." },
+        "teams": { "type": "array", "description": "Bounded list of team names (max 20)." },
+        "memberUids": { "type": "array", "description": "Bounded list of authenticated member UIDs (max 100) for secure list scoping." },
+        "taskCounter": { "type": "integer", "description": "Monotonic counter for generating task codes like MFG-101." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp." }
+      },
+      "required": ["name", "industry", "joinCode", "joinEnabled", "ownerId", "teams", "memberUids", "taskCounter", "createdAt", "updatedAt"]
+    },
+    "WorkspaceMember": {
+      "title": "WorkspaceMember",
+      "description": "Role-based access control record and team directory profile for a workspace member.",
+      "type": "object",
+      "properties": {
+        "workspaceId": { "type": "string", "description": "Parent workspace ID." },
+        "displayName": { "type": "string", "description": "Member name shown in assignee pickers and @mentions." },
+        "jobTitle": { "type": "string", "description": "Operational role title such as CNC Lead or Site Engineer." },
+        "teamName": { "type": "string", "description": "Assigned manufacturing team." },
+        "role": { "type": "string", "enum": ["admin", "manager", "employee", "guest"], "description": "Authoritative RBAC tier." },
+        "linkedAuthUid": { "type": "string", "description": "Firebase Auth UID if registered, or empty string for roster profiles." },
+        "active": { "type": "boolean", "description": "Whether the member is active." },
+        "memberUids": { "type": "array", "description": "Denormalized workspace member UIDs for secure list queries." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp." }
+      },
+      "required": ["workspaceId", "displayName", "jobTitle", "teamName", "role", "linkedAuthUid", "active", "memberUids", "createdAt", "updatedAt"]
+    },
+    "Project": {
+      "title": "Project",
+      "description": "Manufacturing or site execution project grouping tasks.",
+      "type": "object",
+      "properties": {
+        "workspaceId": { "type": "string" },
+        "name": { "type": "string" },
+        "code": { "type": "string" },
+        "clientName": { "type": "string" },
+        "teamName": { "type": "string" },
+        "description": { "type": "string" },
+        "status": { "type": "string", "enum": ["active", "on_hold", "completed"] },
+        "accentHex": { "type": "string" },
+        "createdBy": { "type": "string" },
+        "memberUids": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["workspaceId", "name", "code", "clientName", "teamName", "description", "status", "accentHex", "createdBy", "memberUids", "createdAt", "updatedAt"]
+    },
+    "Task": {
+      "title": "Task",
+      "description": "Actionable manufacturing or project deliverable with checklists, labels, attachments, and logged time.",
+      "type": "object",
+      "properties": {
+        "workspaceId": { "type": "string" },
+        "projectId": { "type": "string" },
+        "projectName": { "type": "string" },
+        "taskCode": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "status": { "type": "string", "enum": ["todo", "in_progress", "in_review", "done"] },
+        "priority": { "type": "string", "enum": ["low", "medium", "high", "urgent"] },
+        "dueDateMillis": { "type": "integer" },
+        "assigneeId": { "type": "string" },
+        "assigneeName": { "type": "string" },
+        "teamName": { "type": "string" },
+        "labels": { "type": "array" },
+        "checklist": { "type": "array" },
+        "attachments": { "type": "array" },
+        "loggedMinutes": { "type": "integer" },
+        "createdBy": { "type": "string" },
+        "memberUids": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["workspaceId", "projectId", "projectName", "taskCode", "title", "description", "status", "priority", "dueDateMillis", "assigneeId", "assigneeName", "teamName", "labels", "checklist", "attachments", "loggedMinutes", "createdBy", "memberUids", "createdAt", "updatedAt"]
+    },
+    "Comment": {
+      "title": "Comment",
+      "description": "Discussion comment on a task with @mention targets.",
+      "type": "object",
+      "properties": {
+        "workspaceId": { "type": "string" },
+        "taskId": { "type": "string" },
+        "authorId": { "type": "string" },
+        "authorName": { "type": "string" },
+        "body": { "type": "string" },
+        "mentionedIds": { "type": "array" },
+        "mentionedNames": { "type": "array" },
+        "memberUids": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["workspaceId", "taskId", "authorId", "authorName", "body", "mentionedIds", "mentionedNames", "memberUids", "createdAt"]
+    },
+    "Activity": {
+      "title": "Activity",
+      "description": "Immutable audit trail record for every task mutation.",
+      "type": "object",
+      "properties": {
+        "workspaceId": { "type": "string" },
+        "taskId": { "type": "string" },
+        "actorId": { "type": "string" },
+        "actorName": { "type": "string" },
+        "actionType": { "type": "string", "enum": ["created", "edited", "status_changed", "assigned", "checklist_updated", "commented", "attachment_added", "time_logged"] },
+        "summary": { "type": "string" },
+        "memberUids": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["workspaceId", "taskId", "actorId", "actorName", "actionType", "summary", "memberUids", "createdAt"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "Per-user in-app notification for assignments, mentions, status updates, and due reminders.",
+      "type": "object",
+      "properties": {
+        "workspaceId": { "type": "string" },
+        "recipientId": { "type": "string" },
+        "senderId": { "type": "string" },
+        "title": { "type": "string" },
+        "body": { "type": "string" },
+        "category": { "type": "string", "enum": ["assignment", "mention", "due_soon", "status"] },
+        "taskId": { "type": "string" },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["workspaceId", "recipientId", "senderId", "title", "body", "category", "taskId", "read", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user account profiles."
+    },
+    "/workspaceInvites/{joinCode}": {
+      "schema": { "$ref": "#/entities/WorkspaceInvite" },
+      "description": "Direct join code lookup tokens."
+    },
+    "/workspaces/{workspaceId}": {
+      "schema": { "$ref": "#/entities/Workspace" },
+      "description": "Organization workspaces."
+    },
+    "/workspaces/{workspaceId}/members/{memberId}": {
+      "schema": { "$ref": "#/entities/WorkspaceMember" },
+      "description": "Workspace member roles and team directory."
+    },
+    "/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/Project" },
+      "description": "Projects scoped to workspaces."
+    },
+    "/tasks/{taskId}": {
+      "schema": { "$ref": "#/entities/Task" },
+      "description": "Tasks scoped to projects and workspaces."
+    },
+    "/comments/{commentId}": {
+      "schema": { "$ref": "#/entities/Comment" },
+      "description": "Task discussion comments and mentions."
+    },
+    "/activities/{activityId}": {
+      "schema": { "$ref": "#/entities/Activity" },
+      "description": "Immutable task audit logs."
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/Notification" },
+      "description": "Per-user in-app notifications."
+    }
+  }
+}
